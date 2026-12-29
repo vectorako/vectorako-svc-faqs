@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -u
+set -o pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT" || exit 1
+
+FAILURES=0
+
+log_step() {
+  printf "\n==> %s\n" "$1"
+}
+
+record_failure() {
+  printf "[FAIL] %s\n" "$1" >&2
+  FAILURES=$((FAILURES + 1))
+}
+
+require_bin() {
+  local bin="$1"
+  if ! command -v "$bin" >/dev/null 2>&1; then
+    record_failure "No se encontro '$bin' en PATH"
+    return 1
+  fi
+  return 0
+}
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACM || true)"
+
+# 1. Gitleaks (siempre)
+log_step "Gitleaks - analisis de secretos"
+if require_bin gitleaks; then
+  if [ -n "$STAGED_FILES" ]; then
+    GITLEAKS_CMD=(gitleaks git --pre-commit --staged --redact --no-banner -v)
+  else
+    GITLEAKS_CMD=(gitleaks git --redact --no-banner -v)
+  fi
+
+  if "${GITLEAKS_CMD[@]}"; then
+    echo "[OK] Gitleaks sin hallazgos"
+  else
+    record_failure "Gitleaks detecto secretos"
+  fi
+fi
+
+# 2. SAST con Snyk Code (siempre)
+log_step "Snyk Code - SAST severity high"
+if require_bin snyk; then
+  if snyk code test --severity-threshold=high; then
+    echo "[OK] Snyk Code sin hallazgos high"
+  else
+    record_failure "Snyk Code reporto hallazgos high o error de ejecucion"
+  fi
+fi
+
+# 3. gosec (siempre)
+log_step "gosec - SAST Go severity high"
+if require_bin gosec; then
+  if gosec -severity high -quiet ./...; then
+    echo "[OK] gosec sin hallazgos high"
+  else
+    record_failure "gosec reporto hallazgos de severidad high"
+  fi
+fi
+
+# 4. SCA con Snyk Open Source (solo si go.mod ha cambiado en staging)
+log_step "Snyk Open Source - SCA severity high"
+if printf "%s\n" "$STAGED_FILES" | grep -qE '(^|/)go\.mod$'; then
+  if require_bin snyk; then
+    if snyk test --severity-threshold=high; then
+      echo "[OK] Snyk SCA sin hallazgos high"
+    else
+      record_failure "Snyk SCA reporto hallazgos high o error de ejecucion"
+    fi
+  fi
+else
+  echo "[SKIP] go.mod no ha cambiado en staging"
+fi
+
+printf "\n----------------------------------------\n"
+if [ "$FAILURES" -gt 0 ]; then
+  printf "Commit bloqueado: %d control(es) AppSec fallaron.\n" "$FAILURES" >&2
+  exit 1
+fi
+
+echo "Todos los controles AppSec aplicables pasaron."
+exit 0

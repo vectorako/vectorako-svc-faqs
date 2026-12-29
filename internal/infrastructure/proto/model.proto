@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package vectorako.svc.golden.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "vectorako-svc-faqs/internal/infrastructure/grpc/pb;pb";
+
+message Faq {
+  string id = 1;
+  string slug = 2;
+  string description = 3;
+  string tags = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message CreateFaqRequest {
+  string id = 1;
+  string slug = 2;
+  string description = 3;
+  string tags = 4;
+}
+
+message CreateFaqResponse {
+  Faq faq = 1;
+}
+
+message UpdateFaqRequest {
+  string id = 1;
+  string slug = 2;
+  string description = 3;
+  string tags = 4;
+}
+
+message UpdateFaqResponse {
+  Faq faq = 1;
+}
+
+message DeleteFaqRequest {
+  string id = 1;
+}
+
+message DeleteFaqResponse {
+  bool deleted = 1;
+}
+
+message GetFaqRequest {
+  string id = 1;
+}
+
+message GetFaqResponse {
+  Faq faq = 1;
+}
+
+message ListFaqsRequest {}
+
+message ListFaqsResponse {
+  repeated Faq faqs = 1;
+}
+
+service FaqService {
+  rpc Create(CreateFaqRequest) returns (CreateFaqResponse);
+  rpc Update(UpdateFaqRequest) returns (UpdateFaqResponse);
+  rpc Delete(DeleteFaqRequest) returns (DeleteFaqResponse);
+  rpc Get(GetFaqRequest) returns (GetFaqResponse);
+  rpc List(ListFaqsRequest) returns (ListFaqsResponse);
+}
