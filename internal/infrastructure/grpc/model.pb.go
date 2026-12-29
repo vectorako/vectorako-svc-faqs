@@ -631,7 +631,7 @@ const file_model_proto_rawDesc = "" +
 	"\x06Update\x12).vectorako.svc.golden.v1.UpdateFaqRequest\x1a*.vectorako.svc.golden.v1.UpdateFaqResponse\x12_\n" +
 	"\x06Delete\x12).vectorako.svc.golden.v1.DeleteFaqRequest\x1a*.vectorako.svc.golden.v1.DeleteFaqResponse\x12V\n" +
 	"\x03Get\x12&.vectorako.svc.golden.v1.GetFaqRequest\x1a'.vectorako.svc.golden.v1.GetFaqResponse\x12[\n" +
-	"\x04List\x12(.vectorako.svc.golden.v1.ListFaqsRequest\x1a).vectorako.svc.golden.v1.ListFaqsResponseB9Z7vectorako-svc-faqs/internal/infrastructure/grpc/pb;pbb\x06proto3"
+	"\x04List\x12(.vectorako.svc.golden.v1.ListFaqsRequest\x1a).vectorako.svc.golden.v1.ListFaqsResponseB7Z5vectorako-svc-faqs/internal/infrastructure/grpc/pb;pbb\x06proto3"
 
 var (
 	file_model_proto_rawDescOnce sync.Once
